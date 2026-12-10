@@ -2,14 +2,14 @@
 	"name": "tech-ref",
 	"interface": {
 		"displayName": "tech-ref",
-		"shortDescription": "tech steps for humans"
+		"shortDescription": "One format for implementation steps, and a guard that holds a write to it."
 	},
 	"plugins": [
 		{
 			"name": "tech-ref",
 			"source": {
 				"source": "local",
-				"path": "./"
+				"path": "./distributions/codex"
 			}
 		}
 	]

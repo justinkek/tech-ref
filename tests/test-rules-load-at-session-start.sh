@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 
 REPOSITORY="$(cd "$(dirname "$0")/.." && pwd)"
-LOADER="$REPOSITORY/hooks/load-agents-md.sh"
+BUILT="${TECH_REF_BUILT:-$REPOSITORY/distributions}"
+LOADER="$BUILT/claude/hooks/load-rules.sh"
+RULES="$BUILT/claude/rules"
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
 
@@ -25,10 +27,10 @@ printed="$(printf '%s' "$payload" | bash "$LOADER" 2>/dev/null)"
 
 printf "Test group: the pointer reaches the session\n"
 
-printf '%s' "$printed" | grep --quiet --fixed-strings "## Implementation steps"
-assert "the loader prints ## Implementation steps" "$?" "no such heading on stdout"
+printf '%s' "$printed" | grep --quiet --fixed-strings "Implementation steps"
+assert "the loader prints the heading" "$?" "no such heading on stdout"
 
-printf '%s' "$printed" | grep --quiet --fixed-strings "$REPOSITORY/rules/tech-steps.md"
+printf '%s' "$printed" | grep --quiet --fixed-strings "$RULES/tech-steps.md"
 assert "the pointer carries an absolute path" "$?" \
   "it printed '$(printf '%s' "$printed" | grep 'tech-steps.md')', and an installed copy is unpacked elsewhere"
 
@@ -36,18 +38,22 @@ printf '%s' "$printed" | grep --quiet --extended-regexp '(^| )rules/tech-steps\.
 [ "$?" = "1" ]
 assert "and no relative one is left beside it" "$?" "a relative path reached the session too"
 
-printf "\nTest group: no rules pointer, no output\n"
+printf '%s' "$printed" | grep --quiet --fixed-strings '{tech-steps}'
+[ "$?" = "1" ]
+assert "the placeholder is filled in" "$?" "the placeholder reached the session unfilled"
+
+printf "\nTest group: no rules file, no output\n"
 
 mkdir -p "$TMPDIR/hooks"
-cp "$LOADER" "$TMPDIR/hooks/load-agents-md.sh"
-absent="$(printf '%s' "$payload" | bash "$TMPDIR/hooks/load-agents-md.sh" 2>/dev/null)"
+cp -R "$BUILT/claude/hooks/." "$TMPDIR/hooks/"
+absent="$(cd "$TMPDIR" && printf '%s' "$payload" | bash "$TMPDIR/hooks/load-rules.sh" 2>/dev/null)"
 status="$?"
 
 [ "$status" = "0" ]
-assert "it exits 0 with no AGENTS.md beside it" "$?" "exited $status"
+assert "it exits 0 with no rules beside it" "$?" "exited $status"
 
 [ -z "$absent" ]
-assert "it prints nothing with no AGENTS.md beside it" "$?" "printed '$absent'"
+assert "it prints nothing with no rules beside it" "$?" "printed '$absent'"
 
 printf "\n%d passed, %d failed\n" "$pass" "$fail"
 [ "$fail" -eq 0 ]

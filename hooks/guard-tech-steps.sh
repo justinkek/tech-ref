@@ -1,23 +1,15 @@
 #!/usr/bin/env bash
 
-input="$(cat)"
+payload="$(cat)"
+
+. "$(dirname "$0")/lib/tool.sh"
+. "$(dirname "$0")/lib/permission.sh"
 
 command -v jq >/dev/null 2>&1 || exit 0
 
-command_name="$(printf '%s' "$input" | jq --raw-output '.tool_input.command // empty')"
-case "$command_name" in
-update_content | replace_content | insert_content) ;;
-"") ;;
-*) exit 0 ;;
-esac
-
-written="$(printf '%s' "$input" | jq --raw-output '
-  [ .tool_input.new_str // empty ]
-  + [ .tool_input.new_string // empty ]
-  + [ .tool_input.content // empty ]
-  + [ .tool_input.content_updates[]?.new_str ]
-  | join("\n")
-')"
+# Every client's write reaches here in the same shape, so the rules below read
+# the text added and never a client's own field names.
+written="$(tool_entries "$payload" | jq --raw-output '.added // empty')"
 [ -n "$written" ] || exit 0
 
 refusals=""
@@ -49,8 +41,20 @@ sentence_column() {
     }'
 }
 
+# The first UTF-8 locale this machine has. Counting characters needs one, and
+# the name differs between them: macOS carries en_US.UTF-8 and a Linux runner
+# usually carries C.UTF-8. Without one, wc counts bytes, and a heading holding
+# any character outside ASCII is refused for a length it does not have.
+utf8_locale=""
+for candidate in C.UTF-8 C.utf8 en_US.UTF-8 en_US.utf8; do
+  if [ "$(LC_ALL="$candidate" locale charmap 2>/dev/null)" = "UTF-8" ]; then
+    utf8_locale="$candidate"
+    break
+  fi
+done
+
 character_length() {
-  printf '%s' "$1" | LC_ALL=en_US.UTF-8 wc -m | awk '{ print $1 }'
+  printf '%s' "$1" | LC_ALL="${utf8_locale:-C}" wc -m | awk '{ print $1 }'
 }
 
 tree_path() {
@@ -199,9 +203,7 @@ fi
 
 [ -n "$refusals" ] || exit 0
 
-reason="This write breaks a rule rules/tech-steps.md states:${refusals}
+hook_permission deny "This write breaks a rule $(plugin_folder rules)/tech-steps.md states:${refusals}
 
 Read that file, fix each line named above, and write again."
-jq --null-input --compact-output --arg reason "$reason" \
-  '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$reason}}'
 exit 0

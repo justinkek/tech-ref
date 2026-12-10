@@ -1,0 +1,32 @@
+{
+	"name": "tech-ref",
+	"version": "0.2.0",
+	"description": "One format for implementation steps, and a guard that holds a write to it.",
+	"author": {
+		"name": "Justin Kek",
+		"email": "justinkekjq@gmail.com"
+	},
+	"license": "MIT",
+	"repository": "justinkek/tech-ref",
+	"ai-plugin-sdk": {
+		"version": "0.15.1"
+	},
+	"ships": [
+		"rules"
+	],
+	"hooks": {
+		"session_start": [
+			"load-rules.sh"
+		],
+		"before_tool": [
+			{
+				"script": "guard-tech-steps.sh",
+				"on": [
+					"edit",
+					"write",
+					"multi_edit"
+				]
+			}
+		]
+	}
+}

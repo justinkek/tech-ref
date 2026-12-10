@@ -1,0 +1,10 @@
+{
+	"name": "tech-ref",
+	"version": "0.2.0",
+	"description": "One format for implementation steps, and a guard that holds a write to it.",
+	"hooks": "./hooks/hooks.json",
+	"interface": {
+		"displayName": null,
+		"shortDescription": "One format for implementation steps, and a guard that holds a write to it."
+	}
+}

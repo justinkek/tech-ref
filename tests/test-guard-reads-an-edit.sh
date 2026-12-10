@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 
 REPOSITORY="$(cd "$(dirname "$0")/.." && pwd)"
-GUARD="$REPOSITORY/hooks/guard-tech-steps.sh"
+BUILT="${TECH_REF_BUILT:-$REPOSITORY/distributions}"
+CLAUDE_GUARD="$BUILT/claude/hooks/guard-tech-steps.sh"
+ANTIGRAVITY_GUARD="$BUILT/antigravity/hooks/guard-tech-steps.sh"
 
 pass=0
 fail=0
@@ -18,7 +20,7 @@ assert() {
 }
 
 refusal_for() {
-  bash "$GUARD" | jq --raw-output '.hookSpecificOutput.permissionDecisionReason // empty'
+  bash "$1" | jq --raw-output '.hookSpecificOutput.permissionDecisionReason // empty'
 }
 
 HEADING_120='========================================= add a visualisation of the tech steps ========================================'
@@ -29,30 +31,32 @@ TREE_RAGGED="$HEADING_120
 + ├── AGENTS.md                                  add the same section one column further out"
 
 through_page="$(jq --null-input --arg content "$TREE_RAGGED" \
-  '{tool_input:{command:"insert_content",content:$content}}' |
-  refusal_for)"
+  '{tool_name:"write_to_file",tool_input:{TargetFile:"/steps.md",CodeContent:$content}}' |
+  refusal_for "$ANTIGRAVITY_GUARD")"
 
 through_edit="$(jq --null-input --arg written "$TREE_RAGGED" \
   '{tool_name:"Edit",tool_input:{file_path:"/steps.md",old_string:"",new_string:$written}}' |
-  refusal_for)"
+  refusal_for "$CLAUDE_GUARD")"
 
-printf "Test group: an edit reaches the guard the same way a page update does\n"
+printf "Test group: a write reaches the guard the same way on every client\n"
 
 [ -n "$through_page" ]
 assert "the page update is refused" "$?" "the guard let it through"
 
 [ -n "$through_edit" ]
-assert "the edit is refused too" "$?" "an edit carries no command, and the guard let it through"
+assert "the edit is refused too" "$?" "the guard let it through"
 
-[ "$through_edit" = "$through_page" ]
+# Each distribution names its own copy of the rules, so the line refused is
+# what has to match, not the path above it.
+[ "${through_edit#*states:}" = "${through_page#*states:}" ]
 assert "both refusals name the same line" "$?" \
-  "the edit was refused for '$through_edit', the page update for '$through_page'"
+  "the Claude edit was refused for '$through_edit', the Antigravity write for '$through_page'"
 
 printf "\nTest group: an edit carrying no steps is left alone\n"
 
 allowed="$(jq --null-input \
   '{tool_name:"Edit",tool_input:{file_path:"/notes.md",old_string:"",new_string:"Some prose that names no summary, tree or flow."}}' |
-  refusal_for)"
+  refusal_for "$CLAUDE_GUARD")"
 
 [ -z "$allowed" ]
 assert "prose passes" "$?" "the guard refused it for '$allowed'"

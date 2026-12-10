@@ -1,11 +1,15 @@
 {
 	"name": "tech-ref",
-	"version": "0.1.0",
-	"description": "tech steps for humans",
+	"version": "0.2.0",
+	"description": "One format for implementation steps, and a guard that holds a write to it.",
+	"displayName": "tech-ref",
+	"author": {
+		"name": "Justin Kek",
+		"email": "justinkekjq@gmail.com"
+	},
 	"license": "MIT",
 	"pi": {
-		"extensions": [
-			"./harness-adapters/pi/src/index.ts"
-		]
+		"extensions": ["./distributions/pi/src/index.ts"],
+		"skills": ["./distributions/pi/skills"]
 	}
 }
