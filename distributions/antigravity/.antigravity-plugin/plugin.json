@@ -1,0 +1,11 @@
+{
+	"name": "tech-ref",
+	"version": "0.2.0",
+	"description": "One format for implementation steps, and a guard that holds a write to it.",
+	"author": {
+		"name": "Justin Kek",
+		"email": "justinkekjq@gmail.com"
+	},
+	"license": "MIT",
+	"repository": "https://github.com/justinkek/tech-ref"
+}

@@ -1,6 +1,6 @@
 {
 	"name": "tech-ref",
-	"description": "tech steps for humans",
+	"description": "One format for implementation steps, and a guard that holds a write to it.",
 	"owner": {
 		"name": "Justin Kek",
 		"email": "justinkekjq@gmail.com"
@@ -8,8 +8,8 @@
 	"plugins": [
 		{
 			"name": "tech-ref",
-			"source": "./",
-			"description": "tech steps for humans"
+			"source": "./distributions/claude",
+			"description": "One format for implementation steps, and a guard that holds a write to it."
 		}
 	]
 }

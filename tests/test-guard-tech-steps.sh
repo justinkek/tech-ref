@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 
 REPOSITORY="$(cd "$(dirname "$0")/.." && pwd)"
-GUARD="$REPOSITORY/hooks/guard-tech-steps.sh"
-RULES="$REPOSITORY/rules/tech-steps.md"
+BUILT="${TECH_REF_BUILT:-$REPOSITORY/distributions}"
+GUARD="$BUILT/claude/hooks/guard-tech-steps.sh"
+RULES="$BUILT/claude/rules/tech-steps.md"
 
 pass=0
 fail=0
 
 verdict() {
   jq --null-input --arg content "$1" \
-    '{tool_input:{command:"insert_content",content:$content}}' |
+    '{tool_name:"Write",tool_input:{file_path:"/steps.md",content:$content}}' |
     bash "$GUARD"
 }
 
@@ -199,7 +200,7 @@ printf "\nTest group: the guard states none of the rules itself\n"
 assert_names "the rules list the verbs" \
   "$RULES" '`add`, `replace`, `remove`, `rename`, `move`'
 assert_names "the guard points a refusal back at the rules" \
-  "$GUARD" 'rules/tech-steps.md states'
+  "$GUARD" '/tech-steps.md states'
 
 printf "\n%d passed, %d failed\n" "$pass" "$fail"
 [ "$fail" -eq 0 ]

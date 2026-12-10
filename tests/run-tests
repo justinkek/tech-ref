@@ -1,6 +1,18 @@
 #!/usr/bin/env bash
 
 tests_directory="$(cd "$(dirname "$0")" && pwd)"
+
+# One build for the whole suite. Each test runs the hooks an install copies,
+# not the sources, because a hook reads the SDK libraries that sit beside it
+# only once it is built.
+built="$(mktemp -d)"
+trap 'rm -rf "$built"' EXIT
+if ! "$tests_directory/../build" "$built/distributions" "$built/INSTALL.md" >/dev/null; then
+  printf 'the build failed, so there is nothing to test\n' >&2
+  exit 1
+fi
+export TECH_REF_BUILT="$built/distributions"
+
 pass=0
 fail=0
 failures=""
