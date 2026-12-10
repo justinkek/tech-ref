@@ -27,7 +27,7 @@ anything tech-ref printed earlier in this session.
 
 Before writing the implementation steps for a piece of work, read:
 
-    /home/user/tech-ref/distributions/claude-code-cloud/rules/tech-steps.md
+    /opt/tech-ref/distributions/claude-code-cloud/rules/tech-steps.md
 
 It states the one format they take: a file tree of everything the work
 touches, a sequence flow of the calls it changes, then nested toggles carrying
