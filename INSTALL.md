@@ -1,3 +1,9 @@
+# Installing tech-ref
+
+(audience: humans)
+
+Before installing, check 🔗 [product compatibility](COMPATIBILITY.md) for
+what works on the product and surface you use.
 
 Open the page for your client and follow it. Each one carries that client
 and no other, and the folder it sits in is what the install copies:
